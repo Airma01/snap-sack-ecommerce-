@@ -1,0 +1,20 @@
+@model snap_sack_ecommerce_.ViewModels.WishlistPageViewModel
+@{
+    ViewData["Title"] = "Your wishlist";
+}
+<section class="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+    <div class="mb-8"><p class="text-xs font-bold uppercase tracking-[.18em] text-moss">Saved for later</p><h1 class="mt-2 text-4xl font-bold tracking-tight text-ink">Your wishlist</h1><p class="mt-3 text-slate-500">A little list of things you love.</p></div>
+    @if (Model.Products.Count == 0)
+    {
+        <div class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center"><span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-rose-50 text-2xl text-rose-500">♡</span><h2 class="mt-5 text-xl font-bold text-ink">Nothing saved yet</h2><p class="mt-2 text-sm text-slate-500">Tap the heart on any product to keep it close.</p><a asp-controller="Catalog" asp-action="Products" class="btn-primary mt-6">Explore products</a></div>
+    }
+    else
+    {
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            @foreach (var product in Model.Products)
+            {
+                <div><partial name="_ProductCard" model="product.Product" /><div class="mt-2 grid grid-cols-2 gap-2"><form asp-controller="Wishlist" asp-action="MoveToCart" asp-route-id="@product.WishlistItemId" method="post"><button type="submit" class="w-full rounded-xl bg-ink px-3 py-2.5 text-xs font-bold text-white">Move to cart</button></form><form asp-controller="Wishlist" asp-action="Remove" asp-route-id="@product.WishlistItemId" method="post"><button type="submit" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-rose-600">Remove</button></form></div></div>
+            }
+        </div>
+    }
+</section>

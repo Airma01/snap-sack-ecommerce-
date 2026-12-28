@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-cream text-ink antialiased; }
+  :focus-visible { @apply outline-none ring-4 ring-leaf/35 ring-offset-2 ring-offset-white; }
+}
+
+@layer components {
+  .field-control {
+    @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-ink shadow-sm transition placeholder:text-slate-400 hover:border-slate-300 focus:border-moss focus:outline-none focus:ring-4 focus:ring-leaf/20;
+  }
+  .field-label { @apply mb-2 block text-sm font-semibold text-ink; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-moss px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-moss/20 transition duration-200 hover:-translate-y-0.5 hover:bg-ink hover:shadow-xl disabled:cursor-wait disabled:opacity-70; }
+  .btn-secondary { @apply inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-ink transition hover:border-moss hover:text-moss; }
+  .field-error { @apply mt-1.5 block text-xs font-medium text-rose-600; }
+}

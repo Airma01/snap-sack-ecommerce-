@@ -1,49 +1,73 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - snap_sack_ecommerce_</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/snap_sack_ecommerce_.styles.css" asp-append-version="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · SnapSack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">snap_sack_ecommerce_</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+<body class="min-h-screen bg-cream text-ink">
+    <a href="#main-content" class="sr-only z-50 rounded-lg bg-white p-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-cream/90 backdrop-blur-xl">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-3 text-lg font-extrabold tracking-tight">
+                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-moss text-white shadow-md shadow-moss/15">S</span> SnapSack
+            </a>
+            <button type="button" class="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-ink md:hidden" data-mobile-menu-toggle aria-expanded="false" aria-controls="site-navigation" aria-label="Open navigation menu">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div id="site-navigation" class="absolute left-0 right-0 top-full hidden border-b border-slate-200 bg-cream px-5 pb-5 pt-2 shadow-lg md:static md:block md:border-0 md:bg-transparent md:p-0 md:shadow-none" data-mobile-menu>
+                <div class="flex flex-col gap-1 md:flex-row md:items-center md:gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Home</a>
+                    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                    {
+                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Admin dashboard</a>
+                        <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Manage products</a>
+                        <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Manage categories</a>
+                        <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Orders</a>
+                        <a asp-area="Admin" asp-controller="Customers" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Customers</a>
+                        <a asp-area="Admin" asp-controller="Payments" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Payments</a>
+                        <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Reviews</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="md:ml-2">
+                            <button type="submit" class="btn-primary w-full px-4 py-2.5 md:w-auto">Log out</button>
+                        </form>
+                    }
+                    else if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+                    {
+                        <a asp-controller="Catalog" asp-action="Products" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Products</a>
+                        <a asp-controller="Customer" asp-action="MyCart" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">My cart</a>
+                        <a asp-controller="Customer" asp-action="MyOrders" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">My orders</a>
+                        <a asp-controller="Account" asp-action="MyAccount" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">My account</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="md:ml-2">
+                            <button type="submit" class="btn-primary w-full px-4 py-2.5 md:w-auto">Log out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Catalog" asp-action="Products" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Products</a>
+                        <a asp-controller="Catalog" asp-action="Categories" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Categories</a>
+                        <a asp-controller="Account" asp-action="Login" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-ink">Sign in</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn-primary mt-2 md:ml-2 md:mt-0">Create account</a>
+                    }
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - snap_sack_ecommerce_ - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div role="status" class="mx-auto mt-5 max-w-7xl px-5 sm:px-8"><div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-medium text-emerald-800">@successMessage</div></div>
+    }
+    <main id="main-content" role="main">@RenderBody()</main>
+    <footer class="border-t border-slate-200 bg-white/60">
+        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-7 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <span>© @DateTime.UtcNow.Year SnapSack. Carry what matters.</span>
+            <a asp-controller="Home" asp-action="Privacy" class="font-medium hover:text-moss">Privacy</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

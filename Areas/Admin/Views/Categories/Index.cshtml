@@ -1,0 +1,22 @@
+@model CategoryListViewModel
+@{
+    ViewData["Title"] = "Categories";
+}
+<section class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">Catalog structure</p><h1 class="mt-2 text-3xl font-extrabold tracking-tight">Categories</h1><p class="mt-2 text-sm text-slate-500">Organize products and keep category names unique.</p></div><a asp-area="Admin" asp-controller="Categories" asp-action="Create" class="rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-indigo-700">+ Create category</a></section>
+<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <form method="get" asp-area="Admin" asp-controller="Categories" asp-action="Index" class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row"><label class="relative flex-1"><span class="sr-only">Search categories</span><svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input type="search" name="search" value="@Model.Search" placeholder="Search categories…" class="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100" /></label><button class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">Search</button></form>
+    @if (Model.Categories.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel("No categories found", "Add a category to start organizing the catalog.", "Create category", "Categories", "Create")' />
+    }
+    else
+    {
+        <div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-100 text-left text-sm"><thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-400"><tr><th class="px-5 py-3 sm:px-6">Category</th><th class="px-5 py-3">Description</th><th class="px-5 py-3">Products</th><th class="px-5 py-3"></th></tr></thead><tbody class="divide-y divide-slate-100">
+            @foreach (var category in Model.Categories)
+            {
+                <tr class="hover:bg-slate-50/70"><td class="px-5 py-4 sm:px-6"><a asp-area="Admin" asp-controller="Categories" asp-action="Details" asp-route-id="@category.CategoryId" class="font-bold text-slate-800 hover:text-indigo-700">@category.Name</a><span class="mt-1 block text-xs text-slate-400">#@category.CategoryId</span></td><td class="max-w-lg px-5 py-4 text-slate-500">@(string.IsNullOrWhiteSpace(category.Description) ? "—" : category.Description)</td><td class="px-5 py-4"><span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">@category.ProductCount</span></td><td class="px-5 py-4 text-right"><details class="relative inline-block text-left"><summary class="cursor-pointer list-none rounded-lg px-3 py-2 font-bold text-slate-500 hover:bg-slate-100" aria-label="Actions for @category.Name">•••</summary><div class="absolute right-0 z-20 mt-1 w-36 rounded-xl border border-slate-200 bg-white p-1 shadow-xl"><a asp-area="Admin" asp-controller="Categories" asp-action="Details" asp-route-id="@category.CategoryId" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50">View details</a><a asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@category.CategoryId" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50">Edit</a><form asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@category.CategoryId" method="post" data-confirm="Delete this category? Categories with products will be kept."><button type="submit" class="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50">Delete</button></form></div></details></td></tr>
+            }
+        </tbody></table></div>
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</section>

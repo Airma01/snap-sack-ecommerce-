@@ -1,0 +1,41 @@
+@model snap_sack_ecommerce_.ViewModels.ProductDetailsPageViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<section class="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-12">
+    <nav class="mb-6 text-xs font-semibold text-slate-400" aria-label="Breadcrumb"><a asp-controller="Home" asp-action="Index" class="hover:text-moss">Home</a><span class="px-2">/</span><a asp-controller="Catalog" asp-action="Products" class="hover:text-moss">Products</a><span class="px-2">/</span><span class="text-slate-600">@Model.Product.Name</span></nav>
+    <div class="grid gap-8 lg:grid-cols-2 lg:gap-14">
+        <div class="overflow-hidden rounded-[2rem] border border-slate-200 bg-white"><img src="@(Model.Product.ImageUrl ?? "/images/product-placeholder.svg")" alt="@Model.Product.Name" class="aspect-square w-full object-cover" /></div>
+        <div class="flex flex-col justify-center">
+            <a asp-controller="Catalog" asp-action="Products" asp-route-categoryId="@Model.Product.CategoryId" class="text-xs font-bold uppercase tracking-[.18em] text-moss">@Model.Product.CategoryName</a>
+            <h1 class="mt-3 text-4xl font-bold tracking-tight text-ink sm:text-5xl">@Model.Product.Name</h1>
+            <div class="mt-4 flex items-center gap-2 text-sm text-slate-500"><span class="text-lg text-amber-500">★</span><strong class="text-slate-800">@Model.Product.AverageRating.ToString("0.0", CultureInfo.InvariantCulture)</strong><a href="#reviews" class="hover:text-moss">@Model.Product.ReviewCount reviews</a></div>
+            <p class="mt-6 text-3xl font-extrabold text-ink">ETB @Model.Product.Price.ToString("N2", CultureInfo.InvariantCulture)</p>
+            <p class="mt-6 whitespace-pre-line text-base leading-7 text-slate-600">@Model.Product.Description</p>
+            <div class="mt-5 flex items-center gap-2 text-sm font-semibold @(Model.Product.StockQuantity > 0 ? "text-emerald-700" : "text-slate-500")"><span class="h-2 w-2 rounded-full @(Model.Product.StockQuantity > 0 ? "bg-emerald-500" : "bg-slate-400")"></span>@(Model.Product.StockQuantity > 0 ? $"In stock · {Model.Product.StockQuantity} available" : "Currently out of stock")</div>
+            @if (!User.IsInRole("Admin"))
+            {
+                <div class="mt-7 flex flex-wrap items-center gap-3">
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="flex items-center gap-2"><input type="hidden" name="productId" value="@Model.Product.ProductId" /><input type="hidden" name="returnUrl" value="@returnUrl" /><label for="quantity" class="sr-only">Quantity</label><input id="quantity" name="quantity" type="number" min="1" max="@Model.Product.StockQuantity" value="1" disabled="@(Model.Product.StockQuantity < 1)" class="w-20 rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-sm font-bold focus:border-moss focus:outline-none focus:ring-4 focus:ring-leaf/15" /><button type="submit" disabled="@(Model.Product.StockQuantity < 1)" class="btn-primary">Add to cart</button></form>
+                    <form asp-controller="Wishlist" asp-action="Add" method="post"><input type="hidden" name="productId" value="@Model.Product.ProductId" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button type="submit" class="btn-secondary">♡ Save to wishlist</button></form>
+                </div>
+            }
+            <div class="mt-8 grid grid-cols-2 gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500"><div class="rounded-2xl bg-white p-4"><strong class="block text-slate-800">Thoughtful utility</strong><span class="mt-1 block">Made for everyday carry.</span></div><div class="rounded-2xl bg-white p-4"><strong class="block text-slate-800">Secure checkout</strong><span class="mt-1 block">Your order is confirmed before payment.</span></div></div>
+        </div>
+    </div>
+
+    <section id="reviews" class="mt-16 border-t border-slate-200 pt-10">
+        <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-moss">Customer notes</p><h2 class="mt-2 text-3xl font-bold text-ink">Reviews</h2></div>@if (Model.CanReview && !Model.HasReviewed) { <a asp-controller="Reviews" asp-action="Create" asp-route-productId="@Model.Product.ProductId" class="btn-secondary">Write a review</a> }</div>
+        @if (Model.Reviews.Count == 0)
+        {
+            <p class="mt-6 rounded-2xl bg-white p-6 text-sm text-slate-500">No approved reviews yet. Reviews from delivered and paid orders are shown here after moderation.</p>
+        }
+        else
+        {
+            <div class="mt-6 grid gap-4 md:grid-cols-2">@foreach (var review in Model.Reviews) { <article class="rounded-2xl border border-slate-200 bg-white p-5"><div class="flex items-center justify-between"><p class="font-bold text-slate-800">@review.CustomerName</p><span class="text-sm text-amber-500" aria-label="Rating @review.Rating out of 5">@string.Concat(Enumerable.Repeat("★", review.Rating))</span></div><p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-600">@review.Comment</p><time class="mt-4 block text-xs text-slate-400">@review.CreatedAt.ToString("MMM d, yyyy")</time></article> }</div>
+        }
+    </section>
+    @if (Model.RelatedProducts.Count > 0) { <section class="mt-16 border-t border-slate-200 pt-10"><h2 class="text-3xl font-bold text-ink">You may also like</h2><div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">@foreach (var product in Model.RelatedProducts) { <partial name="_ProductCard" model="product" /> }</div></section> }
+</section>

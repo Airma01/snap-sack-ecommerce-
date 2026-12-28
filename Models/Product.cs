@@ -1,28 +1,25 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
-namespace snap_sack_ecommerce_.Models
+namespace snap_sack_ecommerce_.Models;
+
+public class Product
 {
-    public class Product
-    {
-        [Key]
-        public int ProductId { get; set; }
-        [Required]
-        public string Name { get; set; } = "";
-
-        public string Description { get; set; } = "";
-        [Required]
-        public decimal Price { get; set; }
-
-        public int StockQuantity { get; set; }
-
-        public string? ImageUrl { get; set; }
-
-        public int CategoryId { get; set; }
-        [ForeignKey(nameof(CategoryId))]
-        public Category? Category { get; set; }
-        public List<CartItem> CartItem {get;set;} = new List<CartItem>();
-        public List<OrderItem> OrderItem {get;set;} = new List<OrderItem>();
-        public List<Review> Review {get;set;} = new List<Review>();
-    }
+    [Key]
+    public int ProductId { get; set; }
+    [Required]
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    [Range(typeof(decimal), "0.01", "9999999999999999.99")]
+    public decimal Price { get; set; }
+    [Range(0, int.MaxValue)]
+    public int StockQuantity { get; set; }
+    public bool IsAvailable { get; set; } = true;
+    public string? ImageUrl { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public int CategoryId { get; set; }
+    public Category? Category { get; set; }
+    public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+    public ICollection<Review> Reviews { get; set; } = new List<Review>();
+    public ICollection<WishlistItem> WishlistItems { get; set; } = new List<WishlistItem>();
 }

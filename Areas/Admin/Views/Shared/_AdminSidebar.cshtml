@@ -1,0 +1,46 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var links = new[]
+    {
+        (Controller: "Dashboard", Title: "Dashboard", Icon: "grid"),
+        (Controller: "Products", Title: "Products", Icon: "bag"),
+        (Controller: "Categories", Title: "Categories", Icon: "layers"),
+        (Controller: "Orders", Title: "Orders", Icon: "receipt"),
+        (Controller: "Customers", Title: "Customers", Icon: "users"),
+        (Controller: "Payments", Title: "Payments", Icon: "card"),
+        (Controller: "Reviews", Title: "Reviews", Icon: "star")
+    };
+}
+<div class="flex h-[74px] items-center justify-between border-b border-slate-100 px-5" data-sidebar-brand>
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="flex min-w-0 items-center gap-3 font-extrabold tracking-tight text-slate-900">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#123d30] text-lg text-white shadow-sm">S</span>
+        <span data-sidebar-label>SnapSack <span class="font-medium text-slate-400">Studio</span></span>
+    </a>
+    <button type="button" class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 lg:hidden" data-admin-sidebar-close aria-label="Close admin navigation">×</button>
+</div>
+<p class="px-5 pb-2 pt-6 text-[10px] font-extrabold uppercase tracking-[.17em] text-slate-400" data-sidebar-label>Main menu</p>
+<nav class="space-y-1 px-3" aria-label="Admin navigation">
+    @foreach (var link in links)
+    {
+        var active = currentController == link.Controller;
+        <a asp-area="Admin" asp-controller="@link.Controller" asp-action="Index" title="@link.Title"
+           aria-current="@(active ? "page" : null)"
+           class="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition @(active ? "bg-[#e8f0eb] text-[#24543c]" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900")">
+            <svg class="h-5 w-5 shrink-0" aria-hidden="true"><use href="#admin-icon-@link.Icon"></use></svg>
+            <span data-sidebar-label>@link.Title</span>
+            @if (active) { <span class="ml-auto h-1.5 w-1.5 rounded-full bg-white" data-sidebar-label></span> }
+        </a>
+    }
+</nav>
+<div class="mx-4 mt-auto border-t border-slate-100 py-4">
+    <a asp-area="" asp-controller="Home" asp-action="Index" title="Back to Store" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
+        <svg class="h-5 w-5 shrink-0" aria-hidden="true"><use href="#admin-icon-store"></use></svg>
+        <span data-sidebar-label>Back to Store</span>
+    </a>
+    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="mt-1">
+        <button type="submit" title="Log out" class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-500 transition hover:bg-rose-50 hover:text-rose-700">
+            <svg class="h-5 w-5 shrink-0" aria-hidden="true"><use href="#admin-icon-logout"></use></svg>
+            <span data-sidebar-label>Log out</span>
+        </button>
+    </form>
+</div>

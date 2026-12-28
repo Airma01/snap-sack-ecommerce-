@@ -1,0 +1,12 @@
+@model EmptyStateViewModel
+<div class="px-6 py-14 text-center">
+    <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-indigo-600">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/></svg>
+    </span>
+    <h3 class="mt-4 font-bold text-slate-800">@Model.Title</h3>
+    <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">@Model.Message</p>
+    @if (Model.ActionText is not null && Model.ActionController is not null && Model.ActionName is not null)
+    {
+        <a asp-area="Admin" asp-controller="@Model.ActionController" asp-action="@Model.ActionName" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">@Model.ActionText</a>
+    }
+</div>

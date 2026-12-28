@@ -1,22 +1,24 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
-namespace snap_sack_ecommerce_.Models
+namespace snap_sack_ecommerce_.Models;
+
+public class Order
 {
-    public class Order
-    {
-        [Key]
-        public int OrderId {get;set;}
-        public int UserId {get;set;}
-        [ForeignKey(nameof(UserId))]
-        public ApplicationUser? ApplicationUser {get;set;}
-        public DateTime OrderDate {get;set;}
-        public decimal TotalAmount {get;set;}
-        public string Status {get;set;} = "pending";
-        public DateTime UpatedAt {get;set;}
-
-        public List<OrderItem> OrderItem {get;set;} = new List<OrderItem>();
-        public List<Payment> Payment {get;set;} = new List<Payment>();
-
-    }
+    [Key]
+    public int OrderId { get; set; }
+    public int UserId { get; set; }
+    public ApplicationUser? ApplicationUser { get; set; }
+    public int AddressId { get; set; }
+    public Address? Address { get; set; }
+    // Checkout-time copy; address book edits must not rewrite order history.
+    public string? DeliveryCity { get; set; }
+    public string? DeliverySubCity { get; set; }
+    public string? DeliverySpecificAddress { get; set; }
+    public string? DeliveryPhoneNumber { get; set; }
+    public DateTime OrderDate { get; set; } = DateTime.UtcNow;
+    public decimal TotalAmount { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+    public Payment? Payment { get; set; }
 }

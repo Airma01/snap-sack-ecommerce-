@@ -1,0 +1,35 @@
+@model snap_sack_ecommerce_.ViewModels.StoreProductCard
+@using System.Globalization
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<article class="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-soft">
+    <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.ProductId" aria-label="View @Model.Name">
+            <img src="@(Model.ImageUrl ?? "/images/product-placeholder.svg")" alt="@Model.Name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+        </a>
+        @if (Model.StockQuantity <= 0)
+        {
+            <span class="absolute left-3 top-3 rounded-full bg-slate-900/85 px-3 py-1 text-[11px] font-bold text-white">Out of stock</span>
+        }
+        else if (Model.StockQuantity <= 5)
+        {
+            <span class="absolute left-3 top-3 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800">Only @Model.StockQuantity left</span>
+        }
+        @if (!User.IsInRole("Admin"))
+        {
+            <form asp-controller="Wishlist" asp-action="Add" method="post" class="absolute right-3 top-3">
+                <input type="hidden" name="productId" value="@Model.ProductId" /><input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button type="submit" aria-label="Save @Model.Name to wishlist" class="grid h-10 w-10 place-items-center rounded-full bg-white/95 text-xl text-slate-600 shadow-md transition hover:text-rose-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200">♡</button>
+            </form>
+        }
+    </div>
+    <div class="p-4 sm:p-5">
+        <p class="text-[11px] font-bold uppercase tracking-[.14em] text-moss">@Model.CategoryName</p>
+        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.ProductId" class="mt-2 block truncate font-bold text-slate-900 hover:text-moss">@Model.Name</a>
+        <div class="mt-2 flex items-center gap-1.5 text-xs text-slate-500"><span class="text-amber-500">★</span><span>@Model.AverageRating.ToString("0.0", CultureInfo.InvariantCulture)</span><span>(@Model.ReviewCount)</span></div>
+        <div class="mt-4 flex items-center justify-between gap-2"><span class="text-lg font-extrabold text-ink">ETB @Model.Price.ToString("N2", CultureInfo.InvariantCulture)</span>
+            @if (!User.IsInRole("Admin")) { <form asp-controller="Cart" asp-action="Add" method="post"><input type="hidden" name="productId" value="@Model.ProductId" /><input type="hidden" name="quantity" value="1" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button type="submit" disabled="@(!Model.IsAvailable || Model.StockQuantity <= 0)" class="rounded-xl bg-moss px-3 py-2 text-xs font-bold text-white transition hover:bg-ink disabled:cursor-not-allowed disabled:bg-slate-300">Add to cart</button></form> }
+        </div>
+    </div>
+</article>

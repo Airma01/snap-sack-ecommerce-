@@ -1,0 +1,37 @@
+@model ReviewListViewModel
+@{
+    ViewData["Title"] = "Reviews";
+}
+<section class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div><p class="text-xs font-bold uppercase tracking-[.16em] text-[#347b58]">Customer voice</p><h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Product reviews</h1><p class="mt-2 text-sm text-slate-500">Read customer feedback and control which reviews appear in the store.</p></div>
+    <a asp-area="" asp-controller="Catalog" asp-action="Products" class="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:border-[#bdd2c2] hover:text-[#347b58] sm:self-auto">View storefront <span aria-hidden="true">↗</span></a>
+</section>
+
+<section class="mb-5 grid gap-3 sm:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Current page</p><p class="mt-1 text-xl font-extrabold text-slate-900">@Model.Reviews.Count</p><p class="mt-1 text-[11px] text-slate-400">Review records shown below</p></div>
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Filter</p><p class="mt-1 text-xl font-extrabold text-slate-900">@(Model.Status ?? "All states")</p><p class="mt-1 text-[11px] text-slate-400">Moderation queue</p></div>
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Rating</p><p class="mt-1 text-xl font-extrabold text-slate-900">@(Model.Rating is int rating ? $"{rating} stars" : "All ratings")</p><p class="mt-1 text-[11px] text-slate-400">Customer score filter</p></div>
+</section>
+
+<section class="overflow-hidden rounded-[1.35rem] border border-slate-200/80 bg-white shadow-[0_2px_14px_rgba(15,23,42,.035)]">
+    <form method="get" asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="grid gap-3 border-b border-slate-100 bg-white p-4 sm:grid-cols-2 xl:grid-cols-[minmax(190px,1.5fr)_repeat(2,minmax(140px,1fr))_auto]">
+        <label class="sr-only" for="review-search">Search reviews</label><input id="review-search" type="search" name="search" value="@Model.Search" placeholder="Search customer, product, or comment" class="rounded-xl border border-slate-200 bg-[#fbfcfb] px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#8eb49a] focus:ring-4 focus:ring-[#e8f0eb]" />
+        <label class="sr-only" for="review-rating">Filter by rating</label><select id="review-rating" name="rating" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#8eb49a] focus:ring-4 focus:ring-[#e8f0eb]"><option value="">All ratings</option>@for (var value = 5; value >= 1; value--) { <option value="@value" selected="@(Model.Rating == value)">@value stars</option> }</select>
+        <label class="sr-only" for="review-status">Filter by moderation state</label><select id="review-status" name="status" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#8eb49a] focus:ring-4 focus:ring-[#e8f0eb]"><option value="">All moderation states</option>@foreach (var status in AdminPageConstants.ReviewStatuses) { <option value="@status" selected="@(Model.Status == status)">@status</option> }</select>
+        <button type="submit" class="rounded-xl bg-[#123d30] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#24543c] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b9d2c0]">Filter reviews</button>
+    </form>
+    @if (Model.Reviews.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel("No reviews found", "Try a different search, rating, or moderation state.")' />
+    }
+    else
+    {
+        <div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-100 text-left text-sm"><thead class="bg-[#f8f9f8] text-[10px] font-extrabold uppercase tracking-[.14em] text-slate-400"><tr><th class="px-4 py-3.5 sm:px-6">Customer</th><th class="px-4 py-3.5">Product</th><th class="px-4 py-3.5">Rating</th><th class="px-4 py-3.5">Review</th><th class="px-4 py-3.5">Submitted</th><th class="px-4 py-3.5">Status</th><th class="px-4 py-3.5"></th></tr></thead><tbody class="divide-y divide-slate-100">
+            @foreach (var review in Model.Reviews)
+            {
+                <tr class="transition hover:bg-[#fbfcfb]"><td class="whitespace-nowrap px-4 py-4 sm:px-6"><div class="flex items-center gap-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#e8f0eb] text-xs font-extrabold text-[#347b58]">@review.CustomerName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.FirstOrDefault()</span><span><a asp-area="Admin" asp-controller="Reviews" asp-action="Details" asp-route-id="@review.ReviewId" class="block font-bold text-slate-800 hover:text-[#347b58]">@review.CustomerName</a><span class="mt-0.5 block text-[10px] text-slate-400">Review #@review.ReviewId</span></span></div></td><td class="whitespace-nowrap px-4 py-4"><div class="flex items-center gap-2.5"><img src="@(string.IsNullOrWhiteSpace(review.ProductImageUrl) ? "/images/product-placeholder.svg" : review.ProductImageUrl)" alt="" loading="lazy" class="h-10 w-10 rounded-xl bg-slate-100 object-cover"/><span class="max-w-40 truncate font-semibold text-slate-700">@review.ProductName</span></div></td><td class="whitespace-nowrap px-4 py-4"><span class="font-extrabold text-amber-500">★ @review.Rating</span><span class="text-xs text-slate-400"> / 5</span></td><td class="max-w-sm px-4 py-4 text-slate-600"><span class="line-clamp-2">@review.Comment</span></td><td class="whitespace-nowrap px-4 py-4 text-xs text-slate-500">@review.CreatedAt.ToString("MMM d, yyyy")</td><td class="px-4 py-4"><partial name="_StatusBadge" model="review.ModerationStatus" /></td><td class="px-4 py-4 text-right"><a asp-area="Admin" asp-controller="Reviews" asp-action="Details" asp-route-id="@review.ReviewId" class="rounded-lg px-2.5 py-2 text-xs font-extrabold text-[#347b58] transition hover:bg-[#e8f0eb]">Review <span aria-hidden="true">→</span></a></td></tr>
+            }
+        </tbody></table></div>
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</section>

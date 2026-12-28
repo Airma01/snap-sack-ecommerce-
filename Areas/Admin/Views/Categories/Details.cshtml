@@ -1,0 +1,22 @@
+@model CategoryDetailsViewModel
+@{
+    ViewData["Title"] = "Category details";
+}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="text-sm font-bold text-indigo-600">← Categories</a><h1 class="mt-3 text-3xl font-extrabold">@Model.Name</h1><p class="mt-2 text-sm text-slate-500">Category #@Model.CategoryId</p></div><div class="flex gap-2"><a asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@Model.CategoryId" class="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700">Edit</a><form asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@Model.CategoryId" method="post" data-confirm="Delete this category? Categories with products cannot be deleted."><button type="submit" class="rounded-xl border border-rose-200 px-4 py-3 text-sm font-bold text-rose-600 hover:bg-rose-50">Delete</button></form></div></div>
+<section class="mb-6 grid gap-4 sm:grid-cols-2"><div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Description</p><p class="mt-3 text-sm leading-6 text-slate-700">@(string.IsNullOrWhiteSpace(Model.Description) ? "No description." : Model.Description)</p></div><div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Products in category</p><p class="mt-3 text-3xl font-extrabold">@Model.ProductCount</p></div></section>
+<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div class="px-5 py-4 font-extrabold">Products</div>
+    @if (Model.Products.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel("No products in this category", "Products assigned to this category will appear here.", "Add product", "Products", "Create")' />
+    }
+    else
+    {
+        <div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-100 text-left text-sm"><thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-400"><tr><th class="px-5 py-3">Product</th><th class="px-5 py-3">Price</th><th class="px-5 py-3">Stock</th><th class="px-5 py-3">Availability</th></tr></thead><tbody class="divide-y divide-slate-100">
+        @foreach (var product in Model.Products)
+        {
+            var availability = !product.IsAvailable ? "Unavailable" : product.StockQuantity == 0 ? "Out of stock" : "Available";
+            <tr><td class="px-5 py-3"><a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="font-bold text-indigo-700">@product.Name</a></td><td class="px-5 py-3">ETB @product.Price.ToString("N2")</td><td class="px-5 py-3">@product.StockQuantity</td><td class="px-5 py-3"><partial name="_StatusBadge" model="availability" /></td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>

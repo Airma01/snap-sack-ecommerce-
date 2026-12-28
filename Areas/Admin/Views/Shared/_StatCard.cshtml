@@ -1,0 +1,24 @@
+@model StatisticCardViewModel
+@{
+    var tone = Model.Tone switch
+    {
+        "emerald" => "bg-[#e8f3ed] text-[#347b58]",
+        "amber" => "bg-[#fff5e8] text-[#bb7a27]",
+        "violet" => "bg-[#f0eafa] text-[#7654a5]",
+        _ => "bg-[#edf0f5] text-[#42566f]"
+    };
+    var symbol = Model.Icon switch
+    {
+        "products" => "M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3",
+        "customers" => "M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20v-1a6 6 0 0 1 12 0v1H3Zm14-9a3 3 0 1 0 0-6m4 15v-1a6 6 0 0 0-4-5.66",
+        "orders" => "M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6",
+        "revenue" => "M12 3v18m5-14H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+        _ => "M12 3v18m-9-9h18"
+    };
+}
+<div class="rounded-[1.25rem] border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,.035)] transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5">
+    <div class="flex items-start justify-between gap-4">
+        <div><p class="text-xs font-semibold text-slate-500">@Model.Label</p><p class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">@Model.Value</p><p class="mt-1.5 text-[11px] text-slate-400">@Model.Detail</p></div>
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full @tone"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@symbol"/></svg></span>
+    </div>
+</div>

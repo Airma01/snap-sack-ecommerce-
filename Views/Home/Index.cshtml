@@ -1,8 +1,79 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model snap_sack_ecommerce_.ViewModels.StorefrontHomeViewModel
+@{
+    ViewData["Title"] = "Carry what matters";
+    var heroProduct = Model.FeaturedProducts.FirstOrDefault(product => !string.IsNullOrWhiteSpace(product.ImageUrl))
+        ?? Model.BestSellers.FirstOrDefault(product => !string.IsNullOrWhiteSpace(product.ImageUrl))
+        ?? Model.NewArrivals.FirstOrDefault(product => !string.IsNullOrWhiteSpace(product.ImageUrl));
+    var topPicks = Model.FeaturedProducts.Count > 0 ? Model.FeaturedProducts.Take(5).ToList()
+        : Model.BestSellers.Count > 0 ? Model.BestSellers.Take(5).ToList()
+        : Model.NewArrivals.Take(5).ToList();
+    var categoryTones = new[] { "bg-[#e5eee5] text-[#315c45]", "bg-[#f6e7df] text-[#a85e3f]", "bg-[#e5edf1] text-[#426172]", "bg-[#f1eadd] text-[#90683f]", "bg-[#eee7f2] text-[#765485]", "bg-[#e8ebdc] text-[#596847]" };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="relative isolate overflow-hidden bg-[#e9ebdf]">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_5%_0%,rgba(255,255,255,.8),transparent_50%)]"></div>
+    @if (heroProduct is not null)
+    {
+        <div class="absolute inset-y-0 right-0 -z-10 w-full lg:w-[67%]"><img src="@heroProduct.ImageUrl" alt="" class="h-full w-full object-cover object-center"/><div class="absolute inset-0 bg-gradient-to-r from-[#e9ebdf] via-[#e9ebdf]/95 to-[#e9ebdf]/10 lg:via-[#e9ebdf]/70"></div></div>
+    }
+    else
+    {
+        <div class="absolute inset-y-0 right-0 -z-10 hidden w-[62%] bg-[radial-gradient(ellipse_at_70%_40%,rgba(117,164,124,.55),transparent_58%)] lg:block"></div>
+    }
+    <div class="relative mx-auto grid min-h-[440px] max-w-7xl items-center px-5 py-14 sm:px-8 sm:py-16 lg:min-h-[500px] lg:grid-cols-[.9fr_1.1fr] lg:px-10 lg:py-20">
+        <div class="max-w-xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-moss/15 bg-white/70 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-moss backdrop-blur"><span class="h-2 w-2 rounded-full bg-orange"></span> The SnapSack collection</p>
+            <h1 class="mt-6 max-w-lg font-serif text-5xl font-bold leading-[1.02] tracking-tight text-[#18352a] sm:text-6xl lg:text-7xl">Elevate your<br />everyday.</h1>
+            <p class="mt-5 max-w-md text-base leading-7 text-slate-700 sm:text-lg">Thoughtful bags and carry essentials for wherever your day takes you.</p>
+            <div class="mt-7 flex flex-wrap gap-3"><a asp-controller="Catalog" asp-action="Products" class="inline-flex items-center gap-3 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-ink/15 transition hover:-translate-y-0.5 hover:bg-moss">Shop the collection <span aria-hidden="true">→</span></a><a asp-controller="Catalog" asp-action="Categories" class="inline-flex items-center rounded-full border border-ink/15 bg-white/70 px-6 py-3.5 text-sm font-bold text-ink transition hover:bg-white">Explore categories</a></div>
+            @if (heroProduct is not null) { <a asp-controller="Catalog" asp-action="Details" asp-route-id="@heroProduct.ProductId" class="mt-8 inline-flex items-center gap-3 rounded-2xl border border-white/70 bg-white/75 p-2.5 pr-4 shadow-sm backdrop-blur transition hover:bg-white"><img src="@heroProduct.ImageUrl" alt="" class="h-12 w-12 rounded-xl object-cover"/><span><span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Explore this find</span><span class="mt-0.5 block text-sm font-bold text-ink">@heroProduct.Name</span></span><span class="ml-2 text-moss" aria-hidden="true">↗</span></a> }
+        </div>
+        <div class="hidden lg:block"></div>
+    </div>
+</section>
+
+@if (Model.Categories.Count > 0)
+{
+    <section class="border-b border-slate-200 bg-white"><div class="mx-auto max-w-7xl px-5 py-7 sm:px-8 lg:px-10"><div class="mb-5 flex items-center justify-between"><h2 class="text-sm font-extrabold tracking-tight text-ink sm:text-base">Explore categories</h2><a asp-controller="Catalog" asp-action="Categories" class="text-xs font-bold text-moss hover:text-ink">View all <span aria-hidden="true">→</span></a></div><div class="flex snap-x gap-5 overflow-x-auto pb-2 sm:gap-8 lg:justify-between">
+        @for (var index = 0; index < Model.Categories.Count; index++)
+        {
+            var category = Model.Categories[index];
+            <a asp-controller="Catalog" asp-action="Products" asp-route-categoryId="@category.CategoryId" class="group flex min-w-[82px] snap-start flex-col items-center gap-2.5 text-center">
+                <span class="grid h-[68px] w-[68px] place-items-center rounded-full ring-1 ring-black/[.035] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-md @categoryTones[index % categoryTones.Length]"><span class="font-serif text-2xl font-bold">@category.Name[..1].ToUpperInvariant()</span></span>
+                <span class="max-w-24 text-xs font-bold text-slate-700 group-hover:text-moss">@category.Name</span><span class="text-[10px] text-slate-400">@category.ProductCount items</span>
+            </a>
+        }
+        <a asp-controller="Catalog" asp-action="Categories" class="group flex min-w-[82px] snap-start flex-col items-center gap-2.5 text-center"><span class="grid h-[68px] w-[68px] place-items-center rounded-full bg-slate-50 text-2xl text-slate-500 ring-1 ring-black/[.035] transition group-hover:bg-moss/10 group-hover:text-moss">···</span><span class="text-xs font-bold text-slate-700">View all</span><span class="text-[10px] text-slate-400">Categories</span></a>
+    </div></div></section>
+}
+
+@if (topPicks.Count > 0)
+{
+    <section class="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10 lg:py-14">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-moss">Picked from our collection</p><h2 class="mt-1.5 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">Top picks for you <span class="text-orange">✦</span></h2></div><a asp-controller="Catalog" asp-action="Products" class="text-xs font-bold text-moss hover:text-ink sm:text-sm">See all products <span aria-hidden="true">→</span></a></div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">@foreach (var product in topPicks) { <partial name="_ProductCard" model="product" /> }</div>
+    </section>
+}
+else
+{
+    <section class="mx-auto max-w-7xl px-5 py-14 text-center sm:px-8"><div class="mx-auto max-w-xl rounded-[2rem] border border-dashed border-slate-300 bg-white p-10"><span class="text-3xl text-moss">◇</span><h2 class="mt-3 font-serif text-2xl font-bold">The collection is taking shape</h2><p class="mt-2 text-sm leading-6 text-slate-500">Products added to the SnapSack catalog will appear here.</p></div></section>
+}
+
+@if (Model.NewArrivals.Count > 0)
+{
+    <section class="bg-[#f0f1eb] py-12 lg:py-14"><div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10"><div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-moss">Just added to the store</p><h2 class="mt-1.5 font-serif text-3xl font-bold text-ink sm:text-4xl">Fresh finds</h2></div><a asp-controller="Catalog" asp-action="Products" asp-route-sort="newest" class="text-xs font-bold text-moss hover:text-ink sm:text-sm">See new arrivals →</a></div>
+        <div class="grid gap-4 md:grid-cols-3">@foreach (var product in Model.NewArrivals.Take(3)) { <a asp-controller="Catalog" asp-action="Details" asp-route-id="@product.ProductId" class="group relative min-h-52 overflow-hidden rounded-[1.75rem] bg-white shadow-sm"><img src="@(product.ImageUrl ?? "/images/product-placeholder.svg")" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"/><div class="absolute inset-0 bg-gradient-to-r from-[#182a20]/90 via-[#182a20]/55 to-transparent"></div><div class="relative flex min-h-52 max-w-[70%] flex-col justify-between p-5 text-white sm:p-6"><span class="text-[10px] font-bold uppercase tracking-[.18em] text-white/70">New arrival</span><span><span class="block font-serif text-2xl font-bold leading-tight">@product.Name</span><span class="mt-3 inline-flex items-center gap-2 text-xs font-bold">Explore find <span aria-hidden="true">→</span></span></span></div></a>}</div>
+    </div></section>
+}
+
+@if (Model.BestSellers.Count > 0)
+{
+    <section class="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10 lg:py-14"><div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-moss">Based on paid orders</p><h2 class="mt-1.5 font-serif text-3xl font-bold text-ink sm:text-4xl">Loved and carried</h2></div><a asp-controller="Catalog" asp-action="Products" asp-route-sort="popular" class="text-xs font-bold text-moss hover:text-ink sm:text-sm">Browse best sellers →</a></div><div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">@foreach (var product in Model.BestSellers.Take(4)) { <partial name="_ProductCard" model="product" /> }</div></section>
+}
+
+@if (Model.CustomerReviews.Count > 0)
+{
+    <section class="border-y border-slate-200 bg-white py-12 lg:py-14"><div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10"><div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-moss">Customer notes</p><h2 class="mt-1.5 font-serif text-3xl font-bold text-ink sm:text-4xl">Words from the community</h2></div><a asp-controller="Catalog" asp-action="Products" class="text-xs font-bold text-moss hover:text-ink">Explore products →</a></div><div class="grid gap-4 md:grid-cols-3">@foreach (var review in Model.CustomerReviews) { <article class="rounded-3xl border border-slate-100 bg-[#fbfbf8] p-5"><div class="flex items-center justify-between gap-2"><span class="font-bold text-ink">@review.CustomerName</span><span class="text-sm tracking-wide text-amber-500" aria-label="Rating @review.Rating out of 5">@string.Concat(Enumerable.Repeat("★", review.Rating))</span></div><p class="mt-4 line-clamp-4 text-sm leading-6 text-slate-600">“@review.Comment”</p><p class="mt-4 border-t border-slate-200 pt-3 text-xs font-semibold text-slate-400">Reviewed <span class="text-slate-600">@review.ProductName</span></p></article> }</div></div></section>
+}
+
+<section class="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-10"><div class="grid gap-3 rounded-[1.75rem] border border-slate-200 bg-white p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4"><div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full bg-moss/10 text-lg text-moss">✓</span><span><strong class="block text-xs font-extrabold">Stock checked at checkout</strong><span class="mt-1 block text-[10px] text-slate-400">Availability is confirmed for every order.</span></span></div><div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full bg-moss/10 text-lg text-moss">⌂</span><span><strong class="block text-xs font-extrabold">Saved delivery addresses</strong><span class="mt-1 block text-[10px] text-slate-400">Choose an address or add one at checkout.</span></span></div><div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full bg-moss/10 text-lg text-moss">↗</span><span><strong class="block text-xs font-extrabold">Order tracking</strong><span class="mt-1 block text-[10px] text-slate-400">Follow your order from your account.</span></span></div><div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full bg-moss/10 text-lg text-moss">♡</span><span><strong class="block text-xs font-extrabold">Save things you love</strong><span class="mt-1 block text-[10px] text-slate-400">Keep your wishlist with your account.</span></span></div></div></section>

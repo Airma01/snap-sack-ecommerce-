@@ -1,0 +1,18 @@
+@model PaginationViewModel
+@{
+    var controllerName = ViewContext.RouteData.Values["controller"]?.ToString();
+    var previous = Model.RouteValues.ToDictionary(pair => pair.Key, pair => pair.Value);
+    previous["page"] = Math.Max(1, Model.Page - 1).ToString();
+    var next = Model.RouteValues.ToDictionary(pair => pair.Key, pair => pair.Value);
+    next["page"] = Math.Min(Model.TotalPages, Model.Page + 1).ToString();
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-4 text-sm" aria-label="Pagination">
+        <span class="text-slate-500">Page <strong class="text-slate-800">@Model.Page</strong> of @Model.TotalPages</span>
+        <div class="flex gap-2">
+            <a asp-area="Admin" asp-controller="@controllerName" asp-action="Index" asp-all-route-data="previous" aria-disabled="@(Model.Page <= 1)" class="rounded-xl border border-slate-200 px-3 py-2 font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 aria-disabled:pointer-events-none aria-disabled:opacity-40">Previous</a>
+            <a asp-area="Admin" asp-controller="@controllerName" asp-action="Index" asp-all-route-data="next" aria-disabled="@(Model.Page >= Model.TotalPages)" class="rounded-xl border border-slate-200 px-3 py-2 font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 aria-disabled:pointer-events-none aria-disabled:opacity-40">Next</a>
+        </div>
+    </nav>
+}

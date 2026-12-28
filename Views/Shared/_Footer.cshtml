@@ -1,0 +1,37 @@
+<footer class="mt-8 bg-[#062a21] text-white">
+    <div class="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:px-10 lg:py-14">
+        <div class="max-w-sm">
+            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight"><span class="grid h-10 w-10 place-items-center rounded-[14px] border border-white/20 bg-white/10"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" stroke-linecap="round"/></svg></span>SnapSack</a>
+            <p class="mt-4 text-sm leading-6 text-white/65">Carry what matters. Discover bags and everyday essentials selected for the way you move.</p>
+            <a asp-controller="Catalog" asp-action="Products" class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#c3d9b8] transition hover:text-white">Explore the collection <span aria-hidden="true">→</span></a>
+        </div>
+        <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-[.16em] text-white/45">Shop</h2>
+            <ul class="mt-4 space-y-3 text-sm text-white/75">
+                <li><a asp-controller="Catalog" asp-action="Categories" class="transition hover:text-white">All categories</a></li>
+                <li><a asp-controller="Catalog" asp-action="Products" asp-route-sort="newest" class="transition hover:text-white">New arrivals</a></li>
+                <li><a asp-controller="Catalog" asp-action="Products" asp-route-sort="popular" class="transition hover:text-white">Best sellers</a></li>
+                <li><a asp-controller="Wishlist" asp-action="Index" class="transition hover:text-white">My wishlist</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-[.16em] text-white/45">Your account</h2>
+            <ul class="mt-4 space-y-3 text-sm text-white/75">
+                <li><a asp-controller="Customer" asp-action="Index" class="transition hover:text-white">My account</a></li>
+                <li><a asp-controller="Orders" asp-action="Index" class="transition hover:text-white">Orders and tracking</a></li>
+                <li><a asp-controller="Addresses" asp-action="Index" class="transition hover:text-white">Delivery addresses</a></li>
+                <li><a asp-controller="Reviews" asp-action="Index" class="transition hover:text-white">My reviews</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-[.16em] text-white/45">Information</h2>
+            <ul class="mt-4 space-y-3 text-sm text-white/75">
+                <li><a asp-controller="Home" asp-action="Privacy" class="transition hover:text-white">Privacy policy</a></li>
+                <li><a asp-controller="Home" asp-action="Terms" class="transition hover:text-white">Terms of service</a></li>
+                <li><a asp-controller="Home" asp-action="Index" asp-fragment="main-content" class="transition hover:text-white">Contact and support</a></li>
+            </ul>
+            <p class="mt-5 text-xs leading-5 text-white/45">For order help, sign in and visit your account to view order details.</p>
+        </div>
+    </div>
+    <div class="border-t border-white/10"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-xs text-white/50 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10"><span>© @DateTime.UtcNow.Year SnapSack. All rights reserved.</span><span>Made for everyday journeys.</span></div></div>
+</footer>

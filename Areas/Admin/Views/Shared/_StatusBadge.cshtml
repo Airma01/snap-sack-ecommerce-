@@ -1,0 +1,13 @@
+@model string
+@{
+    var normalized = Model?.Trim().ToLowerInvariant() ?? "unknown";
+    var style = normalized switch
+    {
+        "paid" or "delivered" or "approved" or "available" => "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
+        "pending" or "processing" or "confirmed" => "bg-amber-50 text-amber-700 ring-amber-600/15",
+        "shipped" => "bg-sky-50 text-sky-700 ring-sky-600/15",
+        "refunded" or "cancelled" or "failed" or "hidden" or "unavailable" => "bg-rose-50 text-rose-700 ring-rose-600/15",
+        _ => "bg-slate-100 text-slate-600 ring-slate-500/15"
+    };
+}
+<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ring-1 ring-inset @style">@Model</span>

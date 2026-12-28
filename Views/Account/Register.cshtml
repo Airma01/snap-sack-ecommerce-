@@ -1,0 +1,105 @@
+@model snap_sack_ecommerce_.ViewModels.RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create your account";
+}
+<div class="min-h-screen lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,0.9fr)]">
+    <section class="relative hidden overflow-hidden bg-moss px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
+        <div class="absolute -right-32 top-24 h-96 w-96 rounded-full border border-white/10"></div>
+        <div class="absolute -right-16 top-40 h-64 w-64 rounded-full border border-white/10"></div>
+        <a asp-controller="Home" asp-action="Index" class="relative z-10 flex w-fit items-center gap-3 text-xl font-extrabold tracking-tight">
+            <span class="grid h-11 w-11 place-items-center rounded-2xl bg-white text-moss shadow-lg" aria-hidden="true">S</span> SnapSack
+        </a>
+        <div class="relative z-10 max-w-xl py-12">
+            <div class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[.18em] text-white/80">
+                <span class="h-2 w-2 rounded-full bg-orange"></span> Carry what matters
+            </div>
+            <h1 class="text-5xl font-bold leading-[1.08] tracking-tight xl:text-6xl">Good things,<br />ready to go.</h1>
+            <p class="mt-6 max-w-md text-lg leading-8 text-white/70">Create your account and make room for the everyday essentials you love.</p>
+            <div class="mt-14 flex items-center gap-5">
+                <div class="relative h-40 w-40 rotate-[-8deg] rounded-[2.5rem] bg-[#d8e4d7] p-4 shadow-2xl shadow-black/20">
+                    <div class="absolute left-1/2 top-2 h-12 w-20 -translate-x-1/2 rounded-t-3xl border-[7px] border-b-0 border-moss/70"></div>
+                    <div class="absolute inset-x-4 bottom-4 top-12 rounded-[1.7rem] bg-[#f2bb86]"></div>
+                    <div class="absolute bottom-9 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full border-2 border-moss/70"></div>
+                    <div class="absolute -bottom-3 -right-8 h-20 w-20 rounded-3xl bg-[#a6c6a9] shadow-lg"></div>
+                </div>
+                <div class="max-w-40 text-sm leading-6 text-white/70">Thoughtful picks for all the places life takes you.</div>
+            </div>
+        </div>
+        <p class="relative z-10 text-xs text-white/50">A little more room for your everyday.</p>
+    </section>
+
+    <main class="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8 lg:px-12">
+        <div class="w-full max-w-xl">
+            <a asp-controller="Home" asp-action="Index" class="mb-9 inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink lg:hidden">
+                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-moss text-white">S</span> SnapSack
+            </a>
+            <div class="mb-8">
+                <p class="text-sm font-bold uppercase tracking-[.18em] text-moss">Get started</p>
+                <h2 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Create your account</h2>
+                <p class="mt-3 text-sm text-slate-500">Join SnapSack and make every day a little easier.</p>
+            </div>
+
+            <form asp-action="Register" method="post" class="space-y-4" data-submit-form>
+                <div asp-validation-summary="ModelOnly" class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"></div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label asp-for="FirstName" class="field-label"></label>
+                        <input asp-for="FirstName" autocomplete="given-name" class="field-control" placeholder="Jamie" />
+                        <span asp-validation-for="FirstName" class="field-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="LastName" class="field-label"></label>
+                        <input asp-for="LastName" autocomplete="family-name" class="field-control" placeholder="Morgan" />
+                        <span asp-validation-for="LastName" class="field-error"></span>
+                    </div>
+                </div>
+                <div>
+                    <label asp-for="Email" class="field-label"></label>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+                        <input asp-for="Email" autocomplete="email" class="field-control pl-12" placeholder="you@example.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="PhoneNumber" class="field-label"></label>
+                    <input asp-for="PhoneNumber" autocomplete="tel" class="field-control" placeholder="+251 9..." />
+                    <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label asp-for="Password" class="field-label"></label>
+                        <div class="relative">
+                            <input asp-for="Password" autocomplete="new-password" class="field-control pr-14" placeholder="At least 10 characters" />
+                            <button type="button" class="absolute inset-y-0 right-3 px-2 text-xs font-semibold text-moss" data-password-toggle="Password" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="ConfirmPassword" class="field-label"></label>
+                        <div class="relative">
+                            <input asp-for="ConfirmPassword" autocomplete="new-password" class="field-control pr-14" placeholder="Enter it again" />
+                            <button type="button" class="absolute inset-y-0 right-3 px-2 text-xs font-semibold text-moss" data-password-toggle="ConfirmPassword" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3 py-1">
+                    <input asp-for="AcceptTerms" required class="mt-1 h-4 w-4 rounded border-slate-300 accent-moss" />
+                    <div>
+                        <label asp-for="AcceptTerms" class="text-sm leading-6 text-slate-600"></label>
+                        <span asp-validation-for="AcceptTerms" class="field-error"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary w-full" data-submit-button>
+                    <span data-button-label>Create account</span>
+                    <span class="hidden h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" data-submit-spinner aria-hidden="true"></span>
+                    <svg class="h-4 w-4" data-submit-arrow viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
+            </form>
+            <p class="mt-7 text-center text-sm text-slate-500">Already have an account? <a asp-action="Login" class="font-bold text-moss hover:text-ink">Sign in</a></p>
+        </div>
+    </main>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

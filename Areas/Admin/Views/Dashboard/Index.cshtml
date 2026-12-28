@@ -1,0 +1,127 @@
+@model DashboardViewModel
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+    var paidRevenueLabel = $"ETB {Model.PaidRevenue.ToString("N2", CultureInfo.InvariantCulture)}";
+    var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var salesJson = JsonSerializer.Serialize(Model.Sales.Select(point => new { date = point.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), amount = point.Amount }), jsonOptions);
+    var statusesJson = JsonSerializer.Serialize(Model.OrderStatuses, jsonOptions);
+    var categoryJson = JsonSerializer.Serialize(Model.CategoryPerformance, jsonOptions);
+    var productsJson = JsonSerializer.Serialize(Model.BestSellingProducts.Select(item => new { item.Name, item.UnitsSold }), jsonOptions);
+}
+<section class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div><p class="text-xs font-bold text-slate-400">Here’s what’s happening with your store today</p><h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[1.75rem]">Good morning, @(User.Identity?.Name?.Split(new[] { '@', ' ' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Admin")</h1><p class="mt-1.5 text-sm text-slate-500">A clear view of sales, orders, and your customers.</p></div>
+    <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-500"><svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>@DateTime.UtcNow.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)</div>
+</section>
+<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Store statistics">
+    <partial name="_StatCard" model='new StatisticCardViewModel("Total products", Model.TotalProducts.ToString("N0"), "Catalog items", "products", "indigo")' />
+    <partial name="_StatCard" model='new StatisticCardViewModel("Customers", Model.TotalCustomers.ToString("N0"), $"{Model.NewCustomers:N0} joined in 30 days", "customers", "violet")' />
+    <partial name="_StatCard" model='new StatisticCardViewModel("Total orders", Model.TotalOrders.ToString("N0"), $"{Model.PendingOrders:N0} awaiting action", "orders", "amber")' />
+    <partial name="_StatCard" model='new StatisticCardViewModel("Paid revenue", paidRevenueLabel, "Verified paid payments only", "revenue", "emerald")' />
+</section>
+<section class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Operational statistics">
+    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" asp-route-status="Pending" class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/70 p-5 transition hover:border-amber-300"><div><p class="text-sm font-bold text-amber-950">Pending orders</p><p class="mt-1 text-xs text-amber-800/70">Need review</p></div><span class="grid h-11 w-11 place-items-center rounded-xl bg-white text-xl font-extrabold text-amber-700 shadow-sm">@Model.PendingOrders</span></a>
+    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" asp-route-status="Delivered" class="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 transition hover:border-emerald-300"><div><p class="text-sm font-bold text-emerald-950">Delivered orders</p><p class="mt-1 text-xs text-emerald-800/70">Completed deliveries</p></div><span class="grid h-11 w-11 place-items-center rounded-xl bg-white text-xl font-extrabold text-emerald-700 shadow-sm">@Model.DeliveredOrders</span></a>
+    <a asp-area="Admin" asp-controller="Products" asp-action="Index" asp-route-availability="available" class="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50/70 p-5 transition hover:border-rose-300"><div><p class="text-sm font-bold text-rose-950">Low stock</p><p class="mt-1 text-xs text-rose-800/70">5 units or fewer</p></div><span class="grid h-11 w-11 place-items-center rounded-xl bg-white text-xl font-extrabold text-rose-700 shadow-sm">@Model.LowStockProducts</span></a>
+    <a asp-area="Admin" asp-controller="Customers" asp-action="Index" class="flex items-center justify-between rounded-2xl border border-violet-200 bg-violet-50/70 p-5 transition hover:border-violet-300"><div><p class="text-sm font-bold text-violet-950">New customers</p><p class="mt-1 text-xs text-violet-800/70">Last 30 days</p></div><span class="grid h-11 w-11 place-items-center rounded-xl bg-white text-xl font-extrabold text-violet-700 shadow-sm">@Model.NewCustomers</span></a>
+</section>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,.75fr)]" data-admin-dashboard-charts
+     data-sales="@salesJson" data-orders="@statusesJson" data-categories="@categoryJson" data-products="@productsJson">
+    <section class="overflow-hidden rounded-[1.35rem] border border-slate-200/80 bg-white shadow-[0_2px_14px_rgba(15,23,42,.035)]">
+        <div class="flex flex-wrap items-start justify-between gap-3 px-5 py-5 sm:px-6">
+            <div><h2 class="font-extrabold text-slate-900">Sales overview</h2><p class="mt-1 text-xs text-slate-500">Paid revenue grouped by UTC calendar periods.</p></div>
+            <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">Paid only</span>
+        </div>
+        <div class="px-5 pb-2 sm:px-6">
+            <form method="get" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="flex flex-wrap items-end gap-2" aria-label="Sales chart filters">
+                <label class="text-xs font-semibold text-slate-500">View period<select name="period" class="ml-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+                    <option value="daily" selected="@(Model.SelectedPeriod == "daily")">Daily · 14 days</option><option value="weekly" selected="@(Model.SelectedPeriod == "weekly")">Weekly · 12 weeks</option><option value="monthly" selected="@(Model.SelectedPeriod == "monthly")">Monthly · 12 months</option><option value="yearly" selected="@(Model.SelectedPeriod == "yearly")">Yearly · 5 years</option>
+                </select></label>
+                <label class="text-xs font-semibold text-slate-500">From<input type="date" name="from" value="@(Model.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" class="ml-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100" /></label>
+                <label class="text-xs font-semibold text-slate-500">To<input type="date" name="to" value="@(Model.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" class="ml-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100" /></label>
+                <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200">Apply</button>
+            </form>
+        </div>
+        <div class="p-4 sm:px-6 sm:pb-6"><div class="relative min-h-64" data-sales-chart role="img" aria-label="Paid sales overview chart"><div class="absolute inset-0 animate-pulse rounded-xl bg-slate-50" data-chart-loading></div></div></div>
+    </section>
+    <section class="rounded-[1.35rem] border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,.035)] sm:p-6">
+        <div><h2 class="font-extrabold text-slate-900">Order status</h2><p class="mt-1 text-xs text-slate-500">Current orders by workflow stage.</p></div>
+        <div class="mt-5 grid items-center gap-4 sm:grid-cols-[minmax(140px,.9fr)_minmax(0,1.1fr)] xl:grid-cols-1 2xl:grid-cols-[minmax(140px,.9fr)_minmax(0,1.1fr)]">
+            <div class="min-h-40" data-order-chart role="img" aria-label="Orders by status"></div><ul class="space-y-2 text-xs" data-order-legend></ul>
+        </div>
+    </section>
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-2" data-admin-dashboard-secondary-charts>
+    <section class="rounded-[1.35rem] border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,.035)] sm:p-6">
+        <div class="flex items-start justify-between gap-3"><div><h2 class="font-extrabold text-slate-900">Top products</h2><p class="mt-1 text-xs text-slate-500">Best sellers from paid orders.</p></div><a asp-area="Admin" asp-controller="Products" asp-action="Index" class="text-xs font-bold text-[#347b58] hover:text-slate-900">All products</a></div>
+        @if (Model.BestSellingProducts.Count == 0)
+        {
+            <div class="mt-5"><partial name="_EmptyState" model='new EmptyStateViewModel("No top products yet", "Paid product sales will appear here when available.")' /></div>
+        }
+        else
+        {
+            <div class="mt-4 space-y-2">
+                @foreach (var product in Model.BestSellingProducts.Take(5))
+                {
+                    <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="flex items-center gap-3 rounded-xl p-2 transition hover:bg-slate-50">
+                        <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? "/images/product-placeholder.svg" : product.ImageUrl)" alt="" loading="lazy" class="h-12 w-12 rounded-xl bg-slate-100 object-cover" />
+                        <span class="min-w-0 flex-1"><span class="block truncate text-xs font-bold text-slate-800">@product.Name</span><span class="mt-1 block text-[10px] text-slate-400">@product.UnitsSold units sold</span></span>
+                        <span class="text-xs font-extrabold text-[#347b58]">#@(Model.BestSellingProducts.ToList().IndexOf(product) + 1)</span>
+                    </a>
+                }
+            </div>
+        }
+        <div class="hidden" data-product-chart aria-hidden="true"></div>
+    </section>
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div><h2 class="font-extrabold text-slate-900">Category performance</h2><p class="mt-1 text-xs text-slate-500">Catalog distribution and paid units sold.</p></div>
+        <div class="mt-5 grid gap-5 sm:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+            <div class="min-h-40" data-category-chart role="img" aria-label="Product distribution by category"></div><ul class="space-y-2 text-xs" data-category-legend></ul>
+        </div>
+    </section>
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.75fr)]">
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6"><div><h2 class="font-extrabold text-slate-900">Recent orders</h2><p class="mt-1 text-xs text-slate-500">Latest orders and their independent payment state.</p></div><a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="text-sm font-bold text-indigo-600 hover:text-indigo-800">View all orders →</a></div>
+        @if (Model.RecentOrders.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyStateViewModel("No orders yet", "Orders will appear here when customers place them.")' />
+        }
+        else
+        {
+            <div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-100 text-left text-sm"><thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-400"><tr><th class="px-5 py-3 sm:px-6">Order</th><th class="px-5 py-3">Customer</th><th class="px-5 py-3">Date</th><th class="px-5 py-3">Amount</th><th class="px-5 py-3">Order status</th><th class="px-5 py-3">Payment</th><th class="px-5 py-3"></th></tr></thead><tbody class="divide-y divide-slate-100">
+            @foreach (var order in Model.RecentOrders)
+            {
+                <tr class="hover:bg-slate-50/70"><td class="px-5 py-4 font-bold text-slate-800 sm:px-6">#@order.OrderId</td><td class="px-5 py-4 text-slate-600">@order.CustomerName</td><td class="whitespace-nowrap px-5 py-4 text-slate-500">@order.OrderDate.ToString("MMM d, yyyy")</td><td class="whitespace-nowrap px-5 py-4 font-semibold">ETB @order.TotalAmount.ToString("N2", CultureInfo.InvariantCulture)</td><td class="px-5 py-4"><partial name="_StatusBadge" model="order.OrderStatus" /></td><td class="px-5 py-4"><partial name="_StatusBadge" model="order.PaymentStatus" /></td><td class="px-5 py-4 text-right"><a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId" class="font-bold text-indigo-600 hover:text-indigo-800">Open</a></td></tr>
+            }
+        </tbody></table></div>
+        }
+    </section>
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div><h2 class="font-extrabold text-slate-900">Recent activity</h2><p class="mt-1 text-xs text-slate-500">Latest customer and catalog changes.</p></div>
+        @if (Model.RecentActivity.Count == 0)
+        {
+            <div class="mt-5"><partial name="_EmptyState" model='new EmptyStateViewModel("Nothing new yet", "Recent customer and product activity will appear here.")' /></div>
+        }
+        else
+        {
+            <ul class="mt-4 divide-y divide-slate-100">
+                @foreach (var item in Model.RecentActivity)
+                {
+                    <li class="flex gap-3 py-3"><span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full @(item.Activity == "Customer joined" ? "bg-violet-500" : "bg-indigo-500")"></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-bold text-slate-800">@item.Title</p><p class="mt-0.5 text-xs text-slate-500">@item.Activity @if (item.Detail is not null) { <span>· @item.Detail</span> }</p></div><time class="shrink-0 text-[11px] text-slate-400" datetime="@item.OccurredAt.ToString("O")">@item.OccurredAt.ToString("MMM d")</time></li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+<section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Quick actions">
+    <a asp-area="Admin" asp-controller="Products" asp-action="Create" class="group rounded-2xl border border-slate-200 bg-white p-4 font-bold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"><span class="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-700">+</span>Add a product <span class="float-right text-slate-300 group-hover:text-indigo-500">→</span></a>
+    <a asp-area="Admin" asp-controller="Categories" asp-action="Create" class="group rounded-2xl border border-slate-200 bg-white p-4 font-bold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"><span class="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-violet-50 text-violet-700">+</span>Create category <span class="float-right text-slate-300 group-hover:text-indigo-500">→</span></a>
+    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" asp-route-status="Pending" class="group rounded-2xl border border-slate-200 bg-white p-4 font-bold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"><span class="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700">↗</span>Review pending orders <span class="float-right text-slate-300 group-hover:text-indigo-500">→</span></a>
+    <a asp-area="Admin" asp-controller="Payments" asp-action="Index" asp-route-status="Pending" class="group rounded-2xl border border-slate-200 bg-white p-4 font-bold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"><span class="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">↗</span>Verify payments <span class="float-right text-slate-300 group-hover:text-indigo-500">→</span></a>
+</section>
+@section Scripts { <script src="~/js/admin-charts.js" asp-append-version="true" defer></script> }
