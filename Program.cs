@@ -1,15 +1,16 @@
 using Microsoft.EntityFrameworkCore;
-using SnapSackEcommerce.Data;
+using snap_sack_ecommerce_.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDbContext>(options =>
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<AppDbContext>(options => 
         options.UseNpgsql(
             builder.Configuration.GetConnectionString("DefaultConnection")
         )
 );
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

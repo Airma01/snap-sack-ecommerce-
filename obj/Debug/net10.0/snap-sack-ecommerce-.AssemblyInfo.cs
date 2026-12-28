@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("snap-sack-ecommerce-")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5378fa1b18d4234024a19c2c29d32e458d91a6db")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b12a318acf4c7b66cbaf508859c3c282055317d8")]
 [assembly: System.Reflection.AssemblyProductAttribute("snap-sack-ecommerce-")]
 [assembly: System.Reflection.AssemblyTitleAttribute("snap-sack-ecommerce-")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
