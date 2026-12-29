@@ -1,0 +1,8 @@
+using Microsoft.AspNetCore.Mvc;using Microsoft.EntityFrameworkCore;using snap_sack_ecommerce_.Data;using snap_sack_ecommerce_.DTOs.API.V1.Common;
+namespace snap_sack_ecommerce_.Controllers.API.V1;
+public sealed class CategoriesController(AppDbContext db):ApiControllerBase
+{
+ [HttpGet] public async Task<IActionResult> List(CancellationToken ct)=>OkData(await db.Categories.AsNoTracking().OrderBy(x=>x.Name).Select(x=>new{x.CategoryId,x.Name,x.Description,ProductCount=x.Products.Count(p=>p.IsAvailable)}).ToListAsync(ct));
+ [HttpGet("{id:int}")] public async Task<IActionResult> One(int id,CancellationToken ct){var c=await db.Categories.AsNoTracking().Where(x=>x.CategoryId==id).Select(x=>new{x.CategoryId,x.Name,x.Description,ProductCount=x.Products.Count(p=>p.IsAvailable)}).SingleOrDefaultAsync(ct);return c is null?Error(404,"Category not found."):OkData(c);}
+ [HttpGet("{id:int}/products")] public async Task<IActionResult> Products(int id,[FromQuery]int page=1,[FromQuery]int pageSize=20,CancellationToken ct=default){if(!await db.Categories.AnyAsync(x=>x.CategoryId==id,ct))return Error(404,"Category not found.");page=Math.Max(page,1);pageSize=Math.Clamp(pageSize,1,100);var q=db.Products.AsNoTracking().Where(x=>x.CategoryId==id&&x.IsAvailable);var count=await q.CountAsync(ct);var rows=await q.OrderByDescending(x=>x.CreatedAt).Skip((page-1)*pageSize).Take(pageSize).Select(x=>new{x.ProductId,x.Name,x.Description,x.Price,x.StockQuantity,x.ImageUrl,x.CategoryId}).ToListAsync(ct);return OkData(new PageDto<object>(rows.Cast<object>().ToList(),page,pageSize,count,(int)Math.Ceiling(count/(double)pageSize)));}
+}

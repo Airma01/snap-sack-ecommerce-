@@ -1,0 +1,8 @@
+using System.ComponentModel.DataAnnotations;
+namespace snap_sack_ecommerce_.DTOs.API.V1;
+public sealed class CartItemRequest { [Range(1,int.MaxValue)] public int ProductId{get;set;} [Range(1,100)] public int Quantity{get;set;}=1; }
+public sealed class QuantityRequest { [Range(1,100)] public int Quantity{get;set;} }
+public sealed class AddressRequest { [Required,StringLength(100)] public string City{get;set;}=""; [Required,StringLength(100)] public string SubCity{get;set;}=""; [Required,StringLength(300)] public string SpecificAddress{get;set;}=""; [Required,Phone,StringLength(32)] public string PhoneNumber{get;set;}=""; public bool IsDefault{get;set;} }
+public sealed class CheckoutRequest : IValidatableObject { [Range(1,int.MaxValue)] public int AddressId{get;set;} [Required,StringLength(80)] public string PaymentMethod{get;set;}=""; public IEnumerable<ValidationResult> Validate(ValidationContext c){if(PaymentMethod is not ("Cash on Delivery" or "Bank Transfer"))yield return new ValidationResult("Choose a supported payment method.",[nameof(PaymentMethod)]);} }
+public sealed class ReviewRequest { [Range(1,int.MaxValue)] public int ProductId{get;set;} [Range(1,5)] public int Rating{get;set;} [Required,StringLength(2000,MinimumLength=3)] public string Comment{get;set;}=""; }
+public sealed class ProfileRequest { [Required,StringLength(80,MinimumLength=2)] public string FirstName{get;set;}=""; [Required,StringLength(80,MinimumLength=2)] public string LastName{get;set;}=""; [Required,EmailAddress,StringLength(254)] public string Email{get;set;}=""; [Phone,StringLength(32)] public string PhoneNumber{get;set;}=""; }

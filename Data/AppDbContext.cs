@@ -17,6 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<PaymentStatusChange> PaymentStatusChanges => Set<PaymentStatusChange>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,6 +43,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .HasIndex(change => new { change.PaymentId, change.ChangedAt });
         modelBuilder.Entity<WishlistItem>()
             .HasIndex(item => new { item.UserId, item.ProductId }).IsUnique();
+        modelBuilder.Entity<RefreshToken>().HasIndex(token => token.TokenHash).IsUnique();
+        modelBuilder.Entity<RefreshToken>().HasOne(token => token.User).WithMany().HasForeignKey(token => token.UserId).OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<ApplicationUser>()
             .HasOne(user => user.Cart)
