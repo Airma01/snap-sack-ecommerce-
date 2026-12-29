@@ -97,6 +97,24 @@
     });
   });
 
+  document.querySelectorAll('[data-review-rating-group]').forEach(group => {
+    const radios = [...group.querySelectorAll('input[type="radio"][name="Rating"]')];
+    const syncRating = () => {
+      const selected = Number(radios.find(radio => radio.checked)?.value || 0);
+      group.querySelectorAll('[data-review-star-value]').forEach(star => {
+        const filled = Number(star.dataset.reviewStarValue) <= selected;
+        star.textContent = filled ? '★' : '☆';
+        star.classList.toggle('text-[#f4b321]', filled);
+        star.classList.toggle('text-[#c9993f]', !filled);
+      });
+      const label = group.querySelector('[data-review-rating-label]');
+      if (label) label.textContent = selected ? `${selected} ${selected === 1 ? 'star' : 'stars'} selected` : 'Select one to five stars';
+      group.setAttribute('aria-label', selected ? `${selected} out of 5 stars selected` : 'Choose a rating from one to five stars');
+    };
+    radios.forEach(radio => radio.addEventListener('change', syncRating));
+    syncRating();
+  });
+
   document.querySelectorAll('[data-image-preview]').forEach(input => {
     input.addEventListener('change', () => {
       const file = input.files?.[0];

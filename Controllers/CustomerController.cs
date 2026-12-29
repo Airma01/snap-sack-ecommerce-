@@ -43,11 +43,11 @@ public sealed class CustomerController(
                 && item.Order.Payment != null
                 && item.Order.Payment.PaymentStatus.ToLower() == "paid"
                 && !dbContext.Reviews.Any(review => review.UserId == userId && review.ProductId == item.ProductId))
-            .GroupBy(item => new { item.ProductId, item.Product!.Name, item.Product.ImageUrl })
-            .Select(group => new CustomerReviewCandidateViewModel(group.Key.ProductId, group.Key.Name,
-                group.Key.ImageUrl, group.Max(item => item.Order!.OrderDate)))
-            .OrderByDescending(item => item.PurchasedAt)
+            .Select(item => new { item.ProductId, item.Product!.Name, item.Product.ImageUrl })
+            .Distinct()
+            .OrderBy(item => item.Name)
             .Take(6)
+            .Select(item => new CustomerReviewCandidateViewModel(item.ProductId, item.Name, item.ImageUrl))
             .ToListAsync(cancellationToken);
         return View(new CustomerDashboardViewModel
         {

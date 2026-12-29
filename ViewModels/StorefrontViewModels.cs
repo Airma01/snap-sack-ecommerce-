@@ -134,7 +134,7 @@ public sealed class CustomerDashboardViewModel
 
 public sealed record CustomerOrderRowViewModel(int OrderId, DateTime OrderDate, decimal TotalAmount,
     string OrderStatus, string PaymentStatus);
-public sealed record CustomerReviewCandidateViewModel(int ProductId, string ProductName, string? ImageUrl, DateTime PurchasedAt);
+public sealed record CustomerReviewCandidateViewModel(int ProductId, string ProductName, string? ImageUrl);
 
 public sealed class ProfileFormViewModel
 {

@@ -17,7 +17,28 @@
             <div class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
                 @foreach (var product in Model.ReviewableProducts)
                 {
-                    <article class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-[#fbfcfb] p-3"><img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? "/images/product-placeholder.svg" : product.ImageUrl)" alt="" loading="lazy" class="h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover"/><div class="min-w-0 flex-1"><a asp-controller="Catalog" asp-action="Details" asp-route-id="@product.ProductId" class="block truncate text-sm font-bold text-ink hover:text-moss">@product.ProductName</a><p class="mt-1 text-[11px] text-slate-400">Purchased @product.PurchasedAt.ToString("MMM d, yyyy")</p><a asp-controller="Reviews" asp-action="Create" asp-route-productId="@product.ProductId" class="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-moss hover:text-ink">Write a review <span aria-hidden="true">→</span></a></div></article>
+                    <article class="rounded-2xl border border-slate-100 bg-[#fbfcfb] p-4">
+                        <div class="flex items-center gap-3"><img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? "/images/product-placeholder.svg" : product.ImageUrl)" alt="" loading="lazy" class="h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover"/><div class="min-w-0"><a asp-controller="Catalog" asp-action="Details" asp-route-id="@product.ProductId" class="block truncate text-sm font-bold text-ink hover:text-moss">@product.ProductName</a><p class="mt-1 text-[11px] text-slate-400">Eligible purchased product</p></div></div>
+                        <form asp-controller="Reviews" asp-action="Create" method="post" class="mt-4 space-y-3" data-submit-form>
+                            <input type="hidden" name="ProductId" value="@product.ProductId" />
+                            <fieldset data-review-rating-group>
+                                <legend class="mb-2 text-xs font-bold text-slate-600">Choose your rating</legend>
+                                <div class="flex items-center gap-1.5" role="radiogroup" aria-label="Choose a rating from one to five stars">
+                                    @for (var rating = 1; rating <= 5; rating++)
+                                    {
+                                        var ratingId = $"review-rating-{product.ProductId}-{rating}";
+                                        <label for="@ratingId" class="grid h-12 w-12 cursor-pointer place-items-center rounded-lg focus-within:ring-4 focus-within:ring-amber-100" title="@rating star@(rating == 1 ? "" : "s")">
+                                            <input id="@ratingId" class="peer sr-only" type="radio" name="Rating" value="@rating" required aria-label="@rating star@(rating == 1 ? "" : "s")" />
+                                            <span data-review-star-value="@rating" class="block text-[2.8rem] leading-none text-[#c9993f] transition duration-150 hover:scale-110" aria-hidden="true">☆</span>
+                                        </label>
+                                    }
+                                </div>
+                                <p class="mt-1 text-[11px] font-semibold text-slate-500" data-review-rating-label>Select one to five stars</p>
+                            </fieldset>
+                            <div><label for="review-comment-@product.ProductId" class="mb-1.5 block text-xs font-bold text-slate-600">Your comments</label><textarea id="review-comment-@product.ProductId" name="Comment" rows="3" minlength="5" maxlength="2000" required placeholder="Tell other customers about your experience…" class="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-moss focus:ring-4 focus:ring-leaf/15"></textarea><p class="mt-1 text-[10px] text-slate-400">5–2,000 characters. Your review is moderated before publication.</p></div>
+                            <button type="submit" data-submit-button class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#c9c9c9] bg-gradient-to-b from-white to-[#e7e7e7] px-4 py-2.5 text-sm font-extrabold text-slate-900 shadow-sm transition hover:border-[#a9a9a9] hover:from-white hover:to-[#dcdcdc] focus-visible:ring-4 focus-visible:ring-slate-200"><span data-submit-spinner class="hidden h-4 w-4 animate-spin rounded-full border-2 border-slate-400/40 border-t-slate-700"></span><span data-button-label>Request a Review</span><span data-submit-arrow aria-hidden="true">→</span></button>
+                        </form>
+                    </article>
                 }
             </div>
         }

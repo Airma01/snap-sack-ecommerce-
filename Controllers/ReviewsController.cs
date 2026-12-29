@@ -44,7 +44,7 @@ public sealed class ReviewsController(AppDbContext dbContext) : Controller
         if (product is null) return NotFound();
         ViewData["ProductName"] = product;
         ViewData["ReviewId"] = null;
-        return View("Form", new ProductReviewFormViewModel { ProductId = productId, Rating = 5 });
+        return View("Form", new ProductReviewFormViewModel { ProductId = productId });
     }
 
     [HttpPost]
