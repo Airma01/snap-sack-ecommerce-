@@ -17,11 +17,10 @@ builder.Services.AddScoped<IPasswordHasher<ApplicationUser>, PasswordHasher<Appl
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddSingleton<ProductImageStorage>();
 var jwtKey = builder.Configuration["Jwt:SigningKey"];
-if (!string.IsNullOrWhiteSpace(jwtKey) && Encoding.UTF8.GetByteCount(jwtKey) < 32)
+if (string.IsNullOrWhiteSpace(jwtKey))
+    throw new InvalidOperationException("Jwt:SigningKey must be configured with a stable secret of at least 32 bytes.");
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
     throw new InvalidOperationException("Jwt:SigningKey must contain at least 32 bytes.");
-// Keep the existing MVC site bootable when API configuration has not been supplied.
-// Deployments must set a stable secret or API tokens will be invalidated on restart.
-var effectiveJwtKey = jwtKey ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -48,9 +47,25 @@ builder.Services.AddAuthentication(options =>
             ValidateIssuer = true, ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "SnapSack",
             ValidateAudience = true, ValidAudience = builder.Configuration["Jwt:Audience"] ?? "SnapSack.Mobile",
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(effectiveJwtKey)),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ValidateLifetime = true, ClockSkew = TimeSpan.FromSeconds(30), RoleClaimType = System.Security.Claims.ClaimTypes.Role,
             NameClaimType = System.Security.Claims.ClaimTypes.NameIdentifier
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(snap_sack_ecommerce_.DTOs.API.V1.Common.ApiResponse<object>.Fail("Authentication is required."));
+            },
+            OnForbidden = async context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(snap_sack_ecommerce_.DTOs.API.V1.Common.ApiResponse<object>.Fail("You are not authorized to access this resource."));
+            }
         };
     });
 builder.Services.AddAuthorization();
@@ -89,8 +104,11 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseRouting();
-app.UseSwagger();
-app.UseSwaggerUI();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 app.UseAuthentication();
 app.UseAuthorization();
 app.Use(async (context, next) =>

@@ -15,7 +15,9 @@ Jwt__Issuer="SnapSack"
 Jwt__Audience="SnapSack.Mobile"
 ```
 
-When `Jwt:SigningKey` is omitted the MVC site still starts, but the API uses a process-local random key and issued tokens stop working after restart. Supply a stable secret before using the API.
+`Jwt:SigningKey` is required at startup and must remain stable across instances and restarts. Set it through User Secrets for local work or a secret manager/environment variable in deployment. The application will not start without it. Swagger is enabled only in Development.
+
+The repository previously contained a PostgreSQL password in `appsettings.json`. That value has been removed; rotate it anywhere it may have been used, since removing it from the current file does not remove it from Git history. Set the connection string locally with User Secrets or in deployment configuration.
 
 Run the new migration with `dotnet ef database update`. The migration adds `RefreshTokens`, storing SHA-256 hashes, expiration, revocation, and rotation linkage. It does not recreate existing tables.
 
@@ -66,7 +68,7 @@ All endpoints consume and return JSON unless noted. Protected endpoints require 
 | POST | `/addresses` | Customer | Required city, subCity, specificAddress, phoneNumber; optional isDefault |
 | PUT | `/addresses/{id}` | Customer | Update owned address; preserves legacy order address lock |
 | DELETE | `/addresses/{id}` | Customer | Delete unless referenced by an order |
-| POST | `/checkout` | Customer | `{ "addressId": 4, "paymentMethod": "Cash on delivery" }`; prices, stock, payment amount and order are calculated server-side |
+| POST | `/checkout` | Customer | `{ "addressId": 4, "paymentMethod": "Cash on Delivery" }`; supported values are `Cash on Delivery` and `Bank Transfer`; prices, stock, payment amount and order are calculated server-side |
 | GET | `/orders` | Customer | Own orders, `page` and `pageSize` (max 100) |
 | GET | `/orders/{id}` | Customer | Owned order, item snapshots, delivery snapshot and payment status |
 | GET | `/reviews/my-reviews` | Customer | Own reviews and moderation status |

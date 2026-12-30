@@ -1,6 +1,4 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -37,18 +35,6 @@ public sealed class CustomerController(
             .Select(order => new CustomerOrderRowViewModel(order.OrderId, order.OrderDate, order.TotalAmount,
                 order.Status, order.Payment == null ? "Unpaid" : order.Payment.PaymentStatus))
             .ToListAsync(cancellationToken);
-        var reviewableProducts = await dbContext.OrderItems.AsNoTracking()
-            .Where(item => item.Order!.UserId == userId
-                && item.Order.Status.ToLower() == "delivered"
-                && item.Order.Payment != null
-                && item.Order.Payment.PaymentStatus.ToLower() == "paid"
-                && !dbContext.Reviews.Any(review => review.UserId == userId && review.ProductId == item.ProductId))
-            .Select(item => new { item.ProductId, item.Product!.Name, item.Product.ImageUrl })
-            .Distinct()
-            .OrderBy(item => item.Name)
-            .Take(6)
-            .Select(item => new CustomerReviewCandidateViewModel(item.ProductId, item.Name, item.ImageUrl))
-            .ToListAsync(cancellationToken);
         return View(new CustomerDashboardViewModel
         {
             FirstName = profile.FirstName,
@@ -58,8 +44,7 @@ public sealed class CustomerController(
             OrderCount = orderCount,
             WishlistCount = wishlistCount,
             CartCount = cartCount,
-            RecentOrders = recentOrders,
-            ReviewableProducts = reviewableProducts
+            RecentOrders = recentOrders
         });
     }
 
@@ -90,17 +75,7 @@ public sealed class CustomerController(
         user.LastName = model.LastName.Trim();
         user.PhoneNumber = model.PhoneNumber.Trim();
         await dbContext.SaveChangesAsync(cancellationToken);
-        var authTicket = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        if (authTicket.Succeeded && authTicket.Principal is not null)
-        {
-            var refreshedClaims = authTicket.Principal.Claims
-                .Where(claim => claim.Type != ClaimTypes.Name)
-                .Append(new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"));
-            var refreshedIdentity = new ClaimsIdentity(refreshedClaims, CookieAuthenticationDefaults.AuthenticationScheme);
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(refreshedIdentity), authTicket.Properties);
-        }
-        TempData["SuccessMessage"] = "Your profile has been updated.";
+        TempData["SuccessMessage"] = "Your profile has been updated. Sign out and back in to refresh your name in the navigation.";
         return RedirectToAction(nameof(Index));
     }
 
